@@ -1,0 +1,632 @@
+.lock-screen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 24px 0;
+  transition: opacity 0.65s var(--transition-smooth), transform 0.65s var(--transition-smooth), background-color 0.3s ease;
+}
+
+.lock-screen.is-unlocking {
+  animation: terminalRevealOut 0.95s var(--transition-smooth) forwards;
+}
+
+@keyframes terminalRevealOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+    filter: blur(8px);
+  }
+}
+
+/* Ambient Grid & Moving Light Effects */
+.lock-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lock-grid-layer {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--lock-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lock-grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 25%, transparent 82%);
+  animation: gridDrift 26s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(56px, 56px, 0);
+  }
+}
+
+.lock-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.48;
+}
+
+[data-theme='light'] .lock-orb {
+  opacity: 0.22;
+}
+
+.lock-orb--blue {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -100px;
+  background: radial-gradient(circle, var(--blue-primary) 0%, transparent 72%);
+  animation: orbFloatPrimary 14s ease-in-out infinite alternate;
+}
+
+.lock-orb--secondary {
+  width: 440px;
+  height: 440px;
+  bottom: -140px;
+  right: -80px;
+  background: radial-gradient(circle, var(--accent-soft-bg) 0%, transparent 70%);
+  animation: orbFloatSecondary 16s ease-in-out infinite alternate;
+}
+
+.lock-orb--accent {
+  width: 280px;
+  height: 280px;
+  top: 40%;
+  right: 16%;
+  background: radial-gradient(circle, var(--accent-orb) 0%, transparent 70%);
+  animation: orbFloatAccent 12s ease-in-out infinite alternate;
+}
+
+@keyframes orbFloatPrimary {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(90px, 60px) scale(1.12);
+  }
+}
+
+@keyframes orbFloatSecondary {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-80px, -50px) scale(1.1);
+  }
+}
+
+@keyframes orbFloatAccent {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-40px, 35px);
+  }
+}
+
+/* Digital Sweep Beam */
+.lock-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-soft-bg) 30%,
+    var(--accent-primary) 50%,
+    var(--accent-soft-bg) 70%,
+    transparent 100%
+  );
+  opacity: 0.42;
+  animation: scanSweep 7s linear infinite;
+}
+
+@keyframes scanSweep {
+  0% {
+    top: -5%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.45;
+  }
+  90% {
+    opacity: 0.45;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+/* Unlocking Overlay Pulse */
+.unlock-flash-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    var(--accent-soft-bg) 0%,
+    var(--surface) 45%,
+    var(--bg-main) 100%
+  );
+  animation: unlockPulseVeil 0.9s var(--transition-smooth) forwards;
+}
+
+@keyframes unlockPulseVeil {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Top & Bottom Terminal Chrome */
+.lock-topbar,
+.lock-bottombar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.lock-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.terminal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-pill);
+  backdrop-filter: blur(10px);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-glow-strong);
+  animation: pulseDot 2.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+/* Main Terminal Frame */
+.lock-center {
+  position: relative;
+  z-index: 2;
+  margin: auto 0;
+  padding: 28px 0;
+}
+
+.lock-console {
+  display: grid;
+  grid-template-columns: 1.2fr 0.85fr;
+  gap: 44px;
+  align-items: center;
+  padding: 44px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--card-gradient-console);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-console);
+}
+
+.lock-console > * {
+  min-width: 0;
+}
+
+.lock-terminal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.lock-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.8vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.lock-role-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.lock-role {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.lock-motto {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border-blue);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+}
+
+.lock-intro {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  max-width: 580px;
+  margin-bottom: 24px;
+}
+
+/* Animated Skill Tags */
+.lock-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.lock-skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  border: 1px solid var(--border-blue);
+  background: var(--surface-elevated);
+  opacity: 0;
+  transform: translateY(10px);
+  animation: skillTagIn 0.55s var(--transition-smooth) forwards;
+  transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.lock-skill-tag:hover {
+  border-color: var(--border-accent);
+  background: var(--accent-soft-bg);
+  transform: translateY(-2px);
+}
+
+.lock-skill-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+@keyframes skillTagIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Right Lock Vault Interactive Module */
+.lock-vault-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 28px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-blue);
+  background: var(--card-gradient-vault);
+  position: relative;
+}
+
+.lock-core-wrapper {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.lock-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed var(--border-accent);
+  animation: spinSlow 18s linear infinite;
+}
+
+.lock-ring-inner {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-blue);
+  border-top-color: var(--accent-primary);
+  animation: spinReverse 9s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.lock-icon-core {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lock-core-bg);
+  border: 1px solid var(--border-accent);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.45s var(--transition-smooth), box-shadow 0.45s ease;
+}
+
+.lock-screen.is-unlocking .lock-icon-core {
+  transform: scale(1.12);
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 42px var(--accent-glow-strong);
+}
+
+.lock-icon-core svg {
+  color: var(--lock-core-icon);
+  transition: transform 0.4s var(--transition-smooth);
+}
+
+.lock-screen.is-unlocking .lock-icon-core svg {
+  transform: translateY(-3px) scale(1.08);
+}
+
+.lock-terminal-readout {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  min-height: 22px;
+}
+
+.lock-terminal-readout strong {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.unlock-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border-radius: 12px;
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  letter-spacing: 0.05em;
+  transition: transform 0.25s var(--transition-smooth), box-shadow 0.25s ease, background-color 0.25s ease;
+  box-shadow: 0 10px 28px var(--accent-glow);
+}
+
+.unlock-btn:hover:not(:disabled) {
+  background-color: var(--btn-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px var(--accent-glow-strong);
+}
+
+.unlock-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.unlock-btn:disabled {
+  opacity: 0.85;
+  cursor: wait;
+}
+
+.unlock-btn-arrow {
+  transition: transform 0.25s ease;
+}
+
+.unlock-btn:hover .unlock-btn-arrow {
+  transform: translateX(4px);
+}
+
+.lock-secondary-text {
+  margin-top: 14px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+/* Progress bar shown during unlock transition */
+.unlock-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  margin-top: 16px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.unlock-progress-track.is-active {
+  opacity: 1;
+}
+
+.unlock-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--blue-primary), var(--accent-primary));
+  animation: fillProgress 0.85s var(--transition-smooth) forwards;
+}
+
+@keyframes fillProgress {
+  to {
+    width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .lock-console {
+    grid-template-columns: 1fr;
+    padding: 30px;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 560px) {
+  .lock-screen {
+    padding: 16px 0;
+  }
+
+  .lock-topbar,
+  .lock-bottombar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .lock-console {
+    padding: 22px 18px;
+  }
+
+  .lock-vault-panel {
+    padding: 26px 18px;
+  }
+
+  .lock-core-wrapper {
+    width: 128px;
+    height: 128px;
+  }
+
+  .lock-icon-core {
+    width: 76px;
+    height: 76px;
+  }
+}
+
+/* ==================================================
+   LANDING PAGE ALIGNMENT & CENTERING ENHANCEMENT
+   ================================================== */
+
+.lock-screen .container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: clamp(20px, 4vw, 48px);
+  padding-right: clamp(20px, 4vw, 48px);
+  box-sizing: border-box;
+}
+
+.lock-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: clamp(24px, 4vh, 56px);
+  padding-bottom: clamp(24px, 4vh, 56px);
+}
+
+.lock-console {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  margin: 0 auto;
+}
+
+@media (max-width: 960px) {
+  .lock-console {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+    gap: 32px;
+  }
+
+  .lock-role-row,
+  .lock-skills {
+    justify-content: center;
+  }
+
+  .lock-intro {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .lock-vault-panel {
+    width: 100%;
+    max-width: 420px;
+  }
+}
