@@ -8,7 +8,7 @@ import {
 } from '../types/portfolio';
 
 export const PROFILE_DATA: ProfileData = {
-  name: 'Bharathkumar Dharshini',
+  name: 'Bharathkumar K',
   initials: 'BK',
   role: 'Full Stack Developer',
   location: 'Coimbatore, Tamil Nadu',
